@@ -8,8 +8,9 @@ resource "aws_instance" "web" {
   subnet_id = aws_subnet.frontend[count.index].id
 
   vpc_security_group_ids = [
-    aws_security_group.web.id,
-    aws_security_group.internal.id
+    module.security_group_web.id,
+    module.security_group_consul.id,
+    module.security_group_management.id
   ]
 
   tags = {
@@ -34,7 +35,11 @@ resource "aws_instance" "application" {
 
   subnet_id = aws_subnet.backend[count.index].id
 
-  vpc_security_group_ids = [aws_security_group.internal.id]
+  vpc_security_group_ids = [
+    module.security_group_app.id,
+    module.security_group_consul.id,
+    module.security_group_management.id
+  ]
 
   tags = {
     Name = "${var.name_prefix}-instance-app-${count.index + 1}-${var.environment}"
@@ -51,7 +56,11 @@ resource "aws_instance" "database" {
 
   subnet_id = aws_subnet.database[count.index].id
 
-  vpc_security_group_ids = [aws_security_group.internal.id]
+  vpc_security_group_ids = [
+    module.security_group_db.id,
+    module.security_group_consul.id,
+    module.security_group_management.id
+  ]
 
   tags = {
     Name = "${var.name_prefix}-instance-db-${count.index + 1}-${var.environment}"
@@ -69,7 +78,10 @@ resource "aws_instance" "consul" {
   subnet_id  = aws_subnet.consul[count.index].id
   private_ip = var.consul_server_ips[count.index]
 
-  vpc_security_group_ids = [aws_security_group.internal.id]
+  vpc_security_group_ids = [
+    module.security_group_consul.id,
+    module.security_group_management.id
+  ]
 
   tags = {
     Name = "${var.name_prefix}-instance-consul-${count.index + 1}-${var.environment}"
