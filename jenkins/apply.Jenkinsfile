@@ -6,7 +6,7 @@ pipeline {
     }
 
     parameters {
-        choice(name: 'ENVIRONMENT', choices: ['dev'], description: 'Environment to apply')
+        choice(name: 'ENVIRONMENT', choices: ['dev', 'prod'], description: 'Environment to apply')
         choice(name: 'STACK', choices: ['terraform/env_setup'], description: 'Terraform folder to apply')
     }
 

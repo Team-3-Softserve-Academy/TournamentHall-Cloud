@@ -6,7 +6,7 @@ pipeline {
     }
 
     parameters {
-        choice(name: 'ENVIRONMENT', choices: ['dev'], description: 'Environment to DESTROY')
+        choice(name: 'ENVIRONMENT', choices: ['dev', 'prod'], description: 'Environment to DESTROY')
         choice(name: 'STACK', choices: ['terraform/env_setup'], description: 'Terraform folder to DESTROY')
         string(name: 'CONFIRM', description: 'Type the environment name again to confirm')
     }
@@ -20,7 +20,7 @@ pipeline {
             steps {
                 script {
                     if (params.STACK != 'terraform/env_setup') { error 'Only env_setup folders can be destroyed' }
-                    if (!params.TEST &&params.CONFIRM != params.ENVIRONMENT) { error 'CONFIRM does not match ENVIRONMENT' }
+                    if (params.CONFIRM != params.ENVIRONMENT) { error 'CONFIRM does not match ENVIRONMENT' }
                 }
                 dir(params.STACK) {
                     sh 'test -f "$VAR_FILE" || { echo "Missing $VAR_FILE"; exit 1; }'
